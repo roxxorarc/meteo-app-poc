@@ -1,4 +1,4 @@
-import { FillLayer, MapView, ShapeSource } from "@maplibre/maplibre-react-native";
+import { Camera, FillLayer, MapView, ShapeSource } from "@maplibre/maplibre-react-native";
 import Slider from '@react-native-community/slider';
 import React, { useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -41,7 +41,12 @@ export default function Index() {
       case 'maplibre':
         return (
           <View style={{ flex: 1 }}>
-            <MapView style={{ flex: 1 }}>
+            <MapView style={{ flex: 1 }} mapStyle={"https://raw.githubusercontent.com/go2garret/maps/main/src/assets/json/arcgis_hybrid.json"}>
+              <Camera
+                centerCoordinate={[4.3517, 50.8503]}
+                zoomLevel={6}
+                pitch={30}
+              />
               {geojson && (
                 <ShapeSource id="radar" shape={geojson}>
                   <FillLayer id="radar-fill" style={{ fillColor: '#1f78b4', fillOpacity: 0.5 }} />
