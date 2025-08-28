@@ -1,0 +1,47 @@
+{
+    "data": {
+        "geojson": {
+            "mode": "pbf"
+        },
+        "grib": {
+            "minutesObservation": 100,
+            "minutesForecast": 200
+        },
+        "rainswitch": {
+            "file": "/home/labo/Production/website/app.devel/incaImage/active_rain_switch_data.json",
+            "ignore": false
+        }
+    },
+    "tilelayer": {
+        "language": "nl",
+        "url": "https://tile.meteo.be/styles/Light-v10-{lang}/{z}/{x}/{y}.png",
+        "minZoom": 6,
+        "maxZoom": 19,
+        "attributions": [
+            "<a href=\"http://www.openstreetmap.org/copyright\">OpenStreetMap</a>",
+            "<a href=\"https://www.meteo.be/nl/over-het-kmi/juridische-informatie/gebruiksvoorwaarden\">KMI</a>"
+        ]
+    },
+    "animation": {
+        "fps": 5
+    },
+    "contours": {
+        "thresholds": [0.01, 0.05, 0.1, 0.3, 1.67, 5.0, 8.3],
+        "precipitationLegend": {
+            "nl": ["miezer", "zeer licht", "licht", "matig", "hevig", "zeer hevig", "wolkbreuk/hagel"],
+            "fr": ["bruine", "très faible", "faible", "modérée", "intense", "très intense", "torrentielle/grêle" ],
+            "de": ["niesel", "sehr leicht", "leicht", "mäßig", "stark", "sehr stark", "extrem stark/Hagel"],
+            "en": ["drizzle", "very light","light", "moderate", "heavy", "very heavy", "downpour/hail"]
+        },
+        "colormap": {
+            "default": ["#00000000", "#e9ffff90", "#52fff1a0", "#4bd1dcc0", "#44a2c8c8", "#3c74b3d8", "#35459fd8", "#2e178ad8", "#bdbfbf80"],
+            "contrast": ["#00000000", "#2f25c160", "#554cdda0", "#768efcc0", "#aad1f2c8", "#f1e3a4d8", "#e8b22cd8", "#bb3b18d8", "#bdbfbf80"],
+            "yellowred": ["#00000000", "#fef26760", "#fde801a0", "#fed700c0", "#fac901c8", "#fda800d8", "#c94d03d8", "#c90042d8", "#bdbfbf80"]
+        }
+    },
+    "intensitychart": {
+        "colormap": {
+            "default": ["#65C7F8", "#1E90FF"]
+        }
+    }
+}

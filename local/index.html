@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Intense rain</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+        <link rel="stylesheet" href="https://www.meteo.be/services/appv5Devel/incaImage/geoJson-animation/docs/radaranimation-rainy2/css/dist/leaflet-1.5.1/leaflet.css" />
+        <!-- Make sure you put this AFTER Leaflet's CSS -->
+        <script src="https://www.meteo.be/services/appv5Devel/incaImage/geoJson-animation/docs/radaranimation-rainy2/js/dist/leaflet-1.9.4/leaflet.js"></script>
+
+        <!-- Imports for geobuf decoding -->
+        <script src="https://www.meteo.be/services/appv5Devel/incaImage/geoJson-animation/docs/radaranimation-rainy2/js/dist/pbf.js"></script>
+        <script src="https://www.meteo.be/services/appv5Devel/incaImage/geoJson-animation/docs/radaranimation-rainy2/js/dist/geobuf.js"></script>
+
+        <script src="https://www.meteo.be/services/appv5Devel/incaImage/geoJson-animation/docs/radaranimation-rainy2/js/dist/jquery-3.7.1.min.js"></script>
+
+        <!-- Fullscreen control for Leaflet -->
+        <link href="https://www.meteo.be/services/appv5Devel/incaImage/geoJson-animation/docs/radaranimation-rainy2/css/dist/leaflet-fullscreen-1.0.1/leaflet.fullscreen.css" rel="stylesheet" />
+        <script src="https://www.meteo.be/services/appv5Devel/incaImage/geoJson-animation/docs/radaranimation-rainy2/js/dist/leaflet-fullscreen-1.0.1/Leaflet.fullscreen.min.js"></script>
+        <!-- TimeDimension -->
+        <link rel="stylesheet" href="https://www.meteo.be/services/appv5Devel/incaImage/geoJson-animation/docs/radaranimation-rainy2/css/dist/leaflet-1.5.1/leaflet.css" />
+        <link rel="stylesheet" href="https://www.meteo.be/services/appv5Devel/incaImage/geoJson-animation/docs/radaranimation-rainy2/css/dist/leaflet-timedimension-1.1.1/leaflet.timedimension.control.min.css" />
+        <script type="text/javascript" src="https://www.meteo.be/services/appv5Devel/incaImage/geoJson-animation/docs/radaranimation-rainy2/js/dist/iso8601.min.js"></script>
+        <script type="text/javascript" src="https://www.meteo.be/services/appv5Devel/incaImage/geoJson-animation/docs/radaranimation-rainy2/js/dist/leaflet-timedimension-1.1.1/leaflet.timedimension.min.js"></script>
+
+        <!-- Turf.js for intensity-chart -->
+        <script src="https://www.meteo.be/services/appv5Devel/incaImage/geoJson-animation/docs/radaranimation-rainy2/js/dist/turf.min.js" charset="utf-8"></script>
+        <!-- Chart.js for intensity-chart -->
+        <script src="https://www.meteo.be/services/appv5Devel/incaImage/geoJson-animation/docs/radaranimation-rainy2/js/dist/chart-4.5.0/chart.umd.min.js"></script>
+        <script src="https://www.meteo.be/services/appv5Devel/incaImage/geoJson-animation/docs/radaranimation-rainy2/js/dist/chart-4.5.0/plugins/chartjs-adapter-date-fns.bundle.min.js"></script>
+        <script src="https://www.meteo.be/services/appv5Devel/incaImage/geoJson-animation/docs/radaranimation-rainy2/js/dist/chart-4.5.0/plugins/chartjs-plugin-annotation.min.js"></script>
+
+
+        <!-- Radar animation -->
+        <link rel="stylesheet" href="scripts/radar-animation.css">
+        <script src="scripts/radar-animation.js" type="module"></script>
+        <!-- <script src="intensity-chart.js" type="module"></script> -->
+    </head>
+    <body>
+        <div id="intro"></div>
+        <ul id="timestamps"></ul>
+        <div id="spinner" class="loading-spinner"></div>
+        <div id="animation-elements" style="position: relative;">
+            <div id="map"></div>
+
+            <div id="txtPrecipForecast"></div>
+        </div>
+    </body>
+</html>
