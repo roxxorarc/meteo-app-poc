@@ -1,10 +1,10 @@
-import { animationFileType, radarAnimationfiles } from '../data/animation-files.js';
+import { animationFileType, radarAnimationfiles } from '../scripts/animation-files.js';
 import { hasRequiredKeys } from './arguments.js';
 import { getConfig } from './config-browser.js';
 import { getColorMap } from './config-default.js';
 import './customTimeLayer.js';
 import { loadBatchInBackground, loadJSON, loadParallelLimited, loadPBF, loadWithCache } from './dataloader.js';
-const inputfolder = 'data/';
+const inputfolder = 'data/raw_geojson/'
 const configFile = "animation-config.json";
 // (temporary) hack to allow index.html to override the default PT5M animation period for the Leaflet animation
 const animationPeriod = (typeof customPeriod !== 'undefined') ? customPeriod : "PT5M";

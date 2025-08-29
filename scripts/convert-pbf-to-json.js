@@ -10,12 +10,16 @@ const Pbf = _pbf && _pbf.default ? _pbf.default : _pbf;
 const geobuf = require('geobuf');
 
 const argv = require('minimist')(process.argv.slice(2));
-const inDir = argv['in-dir'] || 'local/data';
-const outDir = argv['out-dir'] || inDir;
+const inDir = argv['in-dir'] || 'webview/data/raw_pbf';
+const outDir = argv['out-dir'] || 'webview/data/raw_geojson';
 
 if (!fs.existsSync(inDir)) {
   console.error('Input directory does not exist:', inDir);
   process.exit(2);
+}
+
+if (!fs.existsSync(outDir)) {
+  fs.mkdirSync(outDir, { recursive: true });
 }
 
 function convertFile(filePath, outDir) {
