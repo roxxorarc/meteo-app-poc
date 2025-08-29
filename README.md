@@ -37,7 +37,7 @@ At this point, the app should be able to start and load the initial data. Howeve
    node scripts/shorten-geojson.js (use --ratio <value> to specify the simplification level default=0.1)
    ```
 
-From now on, you can either work with the shortened data or decide to use the optimized one (less data but faster)
+**From now on, you can either work with the shortened data or decide to use the optimized one (less data but faster)**
 
 6. Run the bundling script
 
@@ -51,7 +51,7 @@ From now on, you can either work with the shortened data or decide to use the op
    npx expo start
    ```
 
-You should be able to see the MapLibre map with the radar data loaded.
+   You should be able to see the MapLibre map with the radar data loaded.
 
 8. WebView
 
@@ -62,7 +62,10 @@ You should be able to see the MapLibre map with the radar data loaded.
    npx http-server -p 8082 -a 0.0.0.0 -c-1
    ```
 
-   Now go to ``data.ts`` and update the WebView URL to point to your local server
+   Now open ``utils/data.ts`` and update the WebView URL to point to your local server
+
+   
+   If your webview is hosted on internet, use the public URL
 
    ```typescript
    const WEBVIEW_URL = 'http://192.168.1.242:8082';
