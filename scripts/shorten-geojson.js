@@ -4,8 +4,8 @@ const fs = require('fs');
 const path = require('path');
 const argv = require('minimist')(process.argv.slice(2));
 
-const inDir = argv['in-dir'] || 'data';
-const outDir = argv['out-dir'] || path.join(inDir, '..', `${path.basename(inDir)}-short`);
+const inDir = argv['in-dir'] || 'webview/data/raw_geojson';
+const outDir = argv['out-dir'] || 'webview/data/short_geojson'
 const ratio = parseFloat(argv.ratio || argv.r || 0.1);
 
 if (!(ratio > 0 && ratio <= 1)) {

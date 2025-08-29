@@ -105,81 +105,6 @@ export async function loadParallelLimited(downloads, loaderFn, concurrency = 6) 
     return out;
 }
 
-async function tryFetchCompressedText(baseFilename) {
-    const candidates = [baseFilename + '.br', baseFilename + '.gz'];
-    for (const cand of candidates) {
-        try {
-            const res = await fetch(cand);
-            if (!res.ok) continue;
-
-
-            const contentEncoding = (res.headers && res.headers.get) ? res.headers.get('content-encoding') : null;
-            if (contentEncoding) {
-                return await res.text();
-            }
-
-
-            if (typeof globalThis.DecompressionStream === 'function') {
-                const buf = await res.arrayBuffer();
-                try {
-                    const type = cand.endsWith('.br') ? 'br' : 'gzip';
-                    const decompressedStream = new Response(buf).body.pipeThrough(new DecompressionStream(type));
-                    const text = await new Response(decompressedStream).text();
-                    return text;
-                } catch (e) {
-
-                    console.warn('DecompressionStream failed for', cand, e);
-                }
-            }
-            try {
-                return await res.text();
-            } catch (_) {
-            }
-        } catch (e) {
-            console.warn('Compressed fetch failed for', cand, e);
-            continue;
-        }
-    }
-    return null;
-}
-
-async function tryFetchCompressedArrayBuffer(baseFilename) {
-    const candidates = [baseFilename + '.br', baseFilename + '.gz'];
-    for (const cand of candidates) {
-        try {
-            const res = await fetch(cand);
-            if (!res.ok) continue;
-
-            const contentEncoding = (res.headers && res.headers.get) ? res.headers.get('content-encoding') : null;
-            if (contentEncoding) {
-                return await res.arrayBuffer();
-            }
-
-            if (typeof globalThis.DecompressionStream === 'function') {
-                const buf = await res.arrayBuffer();
-                try {
-                    const type = cand.endsWith('.br') ? 'br' : 'gzip';
-                    const decompressedStream = new Response(buf).body.pipeThrough(new DecompressionStream(type));
-                    const decompressed = await new Response(decompressedStream).arrayBuffer();
-                    return decompressed;
-                } catch (e) {
-                    console.warn('DecompressionStream failed for', cand, e);
-                }
-            }
-
-            try {
-                return await res.arrayBuffer();
-            } catch (_) {
-                continue;
-            }
-        } catch (e) {
-            console.warn('Compressed binary fetch failed for', cand, e);
-            continue;
-        }
-    }
-    return null;
-}
-
 /**
  * Background batch loader: load files in batches (default 20) using limited concurrency
  * and dispatch a CustomEvent 'radarBackgroundLoaded' with { files: [filenames], data: [results] }
@@ -215,7 +140,7 @@ export async function loadBatchInBackground(downloads, loaderFn, options = {}) {
  * @throws an error when a download fails
  */
 export async function loadPBF(filename) {
-    let buffer = await tryFetchCompressedArrayBuffer(filename);
+    let buffer = null;
     if (!buffer) {
         const res = await fetch(filename);
         if (!res.ok) throw new Error(`PBF download failed: ${res.status} - ${filename}`);
@@ -271,13 +196,11 @@ export async function loadPBF(filename) {
  * @throws an error when a download fails
  */
 export async function loadJSON(filename) {
-    const txt = await tryFetchCompressedText(filename);
-    if (txt !== null) {
-        try {
-            return JSON.parse(txt);
-        } catch (e) {
-            console.warn('Parsed compressed text but JSON.parse failed, falling back to network', filename, e);
-        }
+    const txt = await fetch(filename).then(r => r.text());
+    try {
+        return JSON.parse(txt);
+    } catch (e) {
+        console.warn('Parsed compressed text but JSON.parse failed, falling back to network', filename, e);
     }
 
     const res = await fetch(filename);

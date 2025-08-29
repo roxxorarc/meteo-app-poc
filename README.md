@@ -23,25 +23,57 @@ Having Android Studio installed is required to run the app on Android devices.
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+4. Run the pbf -> geojson script
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+   ```bash
+   node scripts/convert-pbf-to-json.js
+   ```
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+At this point, the app should be able to start and load the initial data. However, this set of data (directly converted from pbf) is not optimized for performance.
+
+5. Run the optimization script
+
+   ```bash
+   node scripts/shorten-geojson.js (use --ratio <value> to specify the simplification level default=0.1)
+   ```
+
+From now on, you can either work with the shortened data or decide to use the optimized one (less data but faster)
+
+6. Run the bundling script
+
+   ```bash
+   node scripts/generate-data-index.js (use --dir <directory> to specify the data directory you want to use)
+   ```
+
+7. Restart the app
+
+   ```bash
+   npx expo start
+   ```
+
+You should be able to see the MapLibre map with the radar data loaded.
+
+8. WebView
+
+   To work with the WebView, you first have to serve it (if not already done).
+
+   ```bash
+   cd webview
+   npx http-server -p 8082 -a 0.0.0.0 -c-1
+   ```
+
+   Now go to ``data.ts`` and update the WebView URL to point to your local server
+
+   ```typescript
+   const WEBVIEW_URL = 'http://192.168.1.242:8082';
+   ```
+
+
 
 ## Learn more
 
 To learn more about developing your project with Expo, look at the following resources:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+- [MapShaper](https://mapshaper.org/) Tool to visualize and edit GeoJSON data to easily see differences between versions
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- [Expo documentation](https://docs.expo.dev/) - learn about Expo features and API.
