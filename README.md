@@ -1,6 +1,10 @@
 # Prerequisites
 
-Having Android Studio installed is required to run the app on Android devices.
+- Android Studio
+
+- Expo Orbit
+
+
 
 
 ## Get started
