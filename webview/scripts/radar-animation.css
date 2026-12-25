@@ -20,22 +20,8 @@ html, body {
   min-height: 280px;
 }
 
-#chart {
-  flex: 0 0 38%;
-  width: 100%;
-  background-color: #f5f5f5;
-  overflow-y: auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: sans-serif;
-  font-size: 1.2em;
-  color: #333;
-  min-height: 150px;
-}
-
 @media (max-width: 500px) {
-  #map, #chart {
+  #map {
 	flex: none;
 	height: auto;
   }
@@ -71,20 +57,4 @@ html, body {
     to {
         transform: rotate(360deg);
     }
-}
-.precip-legend {
-    background: white;
-    padding: 10px;
-    font-family: sans-serif;
-    box-shadow: 0 0 15px rgba(0,0,0,0.2);
-    border-radius: 5px;
-    line-height: 18px;
-    color: #555;
-}
-.precip-legend i {
-    width: 18px;
-    height: 18px;
-    float: left;
-    margin-right: 8px;
-    opacity: 0.7;
 }

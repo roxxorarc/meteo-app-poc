@@ -4,7 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
-import { BUNDLED_GEOJSON_FILE_NAMES, DATA_FILES_URL, styles, WEBVIEW_URL } from "../utils/data";
+import { styles, WEBVIEW_URL } from "../utils/data";
+import { bundledGeojsonFileNames, bundledGeojsonFiles } from "../utils/data-bundled";
 export default function Index() {
   const [activeTab, setActiveTab] = useState<'maplibre' | 'webview'>('maplibre');
   const [geojson, setGeojson] = useState<any | null>(null);
@@ -14,13 +15,13 @@ export default function Index() {
     let mounted = true;
     async function loadGeojsonForIndex(idx: number) {
       try {
-        const file = BUNDLED_GEOJSON_FILE_NAMES[idx];
+        const file = bundledGeojsonFileNames[idx];
         if (!file) return;
-        if (BUNDLED_GEOJSON_FILE_NAMES && BUNDLED_GEOJSON_FILE_NAMES.length) {
+        if (bundledGeojsonFileNames && bundledGeojsonFileNames.length) {
 
-          const idxInBundle = BUNDLED_GEOJSON_FILE_NAMES.indexOf(file);
+          const idxInBundle = bundledGeojsonFileNames.indexOf(file);
           if (idxInBundle >= 0) {
-            const j = DATA_FILES_URL[idxInBundle];
+            const j = bundledGeojsonFiles[idxInBundle];
             if (mounted) setGeojson(j);
             return;
           }
@@ -59,9 +60,9 @@ export default function Index() {
                   <Text>Prev</Text>
                 </TouchableOpacity>
 
-                <Text>{BUNDLED_GEOJSON_FILE_NAMES[currentIndex] || '—'}</Text>
+                <Text>{bundledGeojsonFileNames[currentIndex] || '—'}</Text>
 
-                <TouchableOpacity onPress={() => setCurrentIndex(i => Math.min(BUNDLED_GEOJSON_FILE_NAMES.length - 1, i + 1))} style={{ padding: 8, backgroundColor: '#eee', borderRadius: 6 }}>
+                <TouchableOpacity onPress={() => setCurrentIndex(i => Math.min(bundledGeojsonFileNames.length - 1, i + 1))} style={{ padding: 8, backgroundColor: '#eee', borderRadius: 6 }}>
                   <Text>Next</Text>
                 </TouchableOpacity>
               </View>
@@ -69,7 +70,7 @@ export default function Index() {
               <View style={{ paddingVertical: 8 }}>
                 <Slider
                   minimumValue={0}
-                  maximumValue={Math.max(0, BUNDLED_GEOJSON_FILE_NAMES.length - 1)}
+                  maximumValue={Math.max(0, bundledGeojsonFileNames.length - 1)}
                   value={currentIndex}
                   step={1}
                   onValueChange={(v) => setCurrentIndex(Math.round(v))}
@@ -91,8 +92,6 @@ export default function Index() {
           mixedContentMode="compatibility"
           cacheEnabled={true}
         />)
-      default:
-        return null;
     }
   };
 
@@ -118,7 +117,6 @@ export default function Index() {
         </TouchableOpacity>
       </View>
 
-      {/* Content */}
       <View style={styles.content}>
         {renderContent()}
       </View>

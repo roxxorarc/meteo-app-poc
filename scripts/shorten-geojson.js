@@ -40,7 +40,6 @@ function sampleRing(ring, ratio) {
     sampled.push([first[0], first[1]]);
   }
 
-  if (sampled.length < 4) return ring;
   return sampled;
 }
 

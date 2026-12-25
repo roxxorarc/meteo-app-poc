@@ -27,9 +27,6 @@ function convertFile(filePath, outDir) {
   const outFile = path.join(outDir, base + '.json');
   console.log('Converting', filePath, '->', outFile);
   const buffer = fs.readFileSync(filePath);
-  if (typeof Pbf !== 'function') {
-    throw new TypeError('Pbf is not a constructor — check that the "pbf" package is installed and is importable');
-  }
   const geojson = geobuf.decode(new Pbf(buffer));
   fs.writeFileSync(outFile, JSON.stringify(geojson));
 }

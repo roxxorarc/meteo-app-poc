@@ -1,10 +1,5 @@
 import { defaultCfg } from './config-default.js';
 
-/**
- * Load a Json configuration file from the given URL
- * @param {*} url the json configuration
- * @returns the json
- */
 export async function getConfig(url) {
     try {
         const res = await fetch(url);

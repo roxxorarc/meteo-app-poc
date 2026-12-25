@@ -45,8 +45,4 @@ export const styles = StyleSheet.create({
 });
 
 
-const b = require('./data-bundled');
-export const BUNDLED_GEOJSON_FILE_NAMES = b.bundledGeojsonFileNames;
-export const DATA_FILES_URL = b.bundledGeojsonFiles;
-
 export const WEBVIEW_URL = 'http://192.168.1.242:8082';

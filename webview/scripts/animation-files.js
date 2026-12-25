@@ -106,4 +106,3 @@ export const radarAnimationfiles = [
   "geocontours-202507061350.json",
 ];
 export const animationFileType = 'json';
-export const datetimeCreation = '2025-07-06T09:50:00.000Z';

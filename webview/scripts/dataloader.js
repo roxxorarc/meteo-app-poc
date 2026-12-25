@@ -42,14 +42,13 @@ export async function loadParallel(downloads, loaderFn) {
  * Otherwise call loaderFn(filename) and store the serialized result in the cache
  * so future loads are fast and avoid re-decoding PBF.
  */
-export async function loadWithCache(filename, loaderFn, cacheName = 'radar-frames') {
-    // If Cache API unavailable, just call loader
+export async function loadWithCache(filename, loaderFn) {
     if (typeof globalThis.caches === 'undefined') {
         return await loaderFn(filename);
     }
 
     try {
-        const cache = await caches.open(cacheName);
+        const cache = await caches.open('radar-frames');
         const cached = await cache.match(filename);
         if (cached) {
             try {
@@ -113,22 +112,14 @@ export async function loadParallelLimited(downloads, loaderFn, concurrency = 6) 
 export async function loadBatchInBackground(downloads, loaderFn, options = {}) {
     const batchSize = options.batchSize || 15;
     const concurrency = options.concurrency || 3;
-    const cacheName = options.cacheName || 'radar-frames';
 
     for (let i = 0; i < downloads.length; i += batchSize) {
         const batch = downloads.slice(i, i + batchSize);
-        // wrap loaderFn to use the cache for each file
-        const wrapped = (fn) => loadWithCache(fn, loaderFn, cacheName);
+        const wrapped = (fn) => loadWithCache(fn, loaderFn);
         const results = await loadParallelLimited(batch, wrapped, concurrency);
 
         // Dispatch an event so the UI can append frames progressively
-        try {
-            if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
-                window.dispatchEvent(new CustomEvent('radarBackgroundLoaded', { detail: { files: batch, data: results } }));
-            }
-        } catch (e) {
-            console.warn('Failed to dispatch radarBackgroundLoaded', e);
-        }
+        window.dispatchEvent(new CustomEvent('radarBackgroundLoaded', { detail: { files: batch, data: results } }));
     }
 }
 /**
@@ -191,8 +182,6 @@ export async function loadPBF(filename) {
  * Starts an asynchronous download of the given geoJson file
  * Note: it is important that the return value type is the same as loadPBF
  *
- * @param {*} filename
- * @returns {Promise<Object>} the Promise for handling the download
  * @throws an error when a download fails
  */
 export async function loadJSON(filename) {

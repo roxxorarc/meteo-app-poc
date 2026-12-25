@@ -27,7 +27,3 @@ L.TimeDimension.Layer.CustomGeoJson = L.TimeDimension.Layer.GeoJson.extend({
         return (ft >= minTime && ft <= maxTime) ? feature : null;
     }
 });
-// Also provide a factory-function to create the custom layer
-L.timeDimension.layer.customGeoJson = function (layer, options) {
-    return new L.TimeDimension.Layer.CustomGeoJson(layer, options);
-};

@@ -6,35 +6,22 @@ import './customTimeLayer.js';
 import { loadBatchInBackground, loadJSON, loadParallelLimited, loadPBF, loadWithCache } from './dataloader.js';
 const inputfolder = 'data/raw_geojson/'
 const configFile = "animation-config.json";
-// (temporary) hack to allow index.html to override the default PT5M animation period for the Leaflet animation
-const animationPeriod = (typeof customPeriod !== 'undefined') ? customPeriod : "PT5M";
+const animationPeriod = "PT5M";
 
 /**
  * Load data sets, set up visualisation layers and time dimension
- * 
- * @returns nothing
  */
 async function init() {
-    // wait for DOM ready and window event (load)
     await waitForWindowLoad();
     $('#intro').fadeIn().text('Loading data...');
 
-    // wait for configuration to be read
-    let config;
-    try {
-        config = await getConfig(configFile);
-        console.log("Done reading config");
-    } catch (err) {
-        $('#intro').html(`<p>Configuration load failed!</p>`);
-        console.error("Error loading config", err);
-        return;
-    }
+    const config = await getConfig(configFile);
+    console.log("Done reading config");
 
-    // retrieve the dataset (pbf or json)
     let dataLayers;
     try {
         showSpinner();
-        dataLayers = await loadDatasets({ radarAnimationfiles, inputfolder, config });
+        dataLayers = await loadDatasets({ radarAnimationfiles, inputfolder });
         console.log("Data set retrieved");
     } catch (err) {
         $('#intro').html(`<p>Data load failed!</p>`);
@@ -45,33 +32,26 @@ async function init() {
     }
 
     // TODO retrieve language from web site/app setting
-    // set up the Leaflet tile layer
     const tileLayer = createTileLayer(config.tilelayer, config.tilelayer.language);
     console.log("Tile layer set up");
 
-    // Collect the colormap from config
-    const colormap = getColorMap(config, "default");
+    const colormap = getColorMap(config);
 
-    // set up the TimeDimension layer
     const { timeLayer, baseLayer } = createTimeLayer(dataLayers, colormap);
     console.log("TimeDimension layer set up");
 
     // Drain any background-loaded batches that arrived early and hook future batches
     try {
-        if (typeof window !== 'undefined') {
-            // drain existing queue
-            const q = window._radarBackgroundQueue || [];
-            q.forEach(entry => {
-                if (entry && Array.isArray(entry.data)) {
-                    entry.data.forEach(d => { if (d) baseLayer.addData(d); });
-                }
-            });
-            // listen for future batches
-            window.addEventListener('radarBackgroundLoaded', (e) => {
-                const det = e && e.detail;
-                if (det && Array.isArray(det.data)) det.data.forEach(d => { if (d) baseLayer.addData(d); });
-            });
-        }
+        const q = window._radarBackgroundQueue || [];
+        q.forEach(entry => {
+            if (entry && Array.isArray(entry.data)) {
+                entry.data.forEach(d => { if (d) baseLayer.addData(d); });
+            }
+        });
+        window.addEventListener('radarBackgroundLoaded', (e) => {
+            const det = e && e.detail;
+            if (det && Array.isArray(det.data)) det.data.forEach(d => { if (d) baseLayer.addData(d); });
+        });
     } catch (e) {
         console.warn('Failed to attach background batch handler', e);
     }
@@ -91,18 +71,15 @@ async function init() {
     $('#intro').html(`<p>Animating radar images (duration ${timediff} min)</p>`);
     console.log(`start: ${dataInterval.start} – end: ${dataInterval.end} (${timediff} min)`);
 
-    // When all is ready, start the app
     animateGeoJson({ config, tileLayer, dataLayers, timeLayer, dataInterval });
 }
 
 // Buffer any background events until the UI (timeLayer) is ready
-if (typeof window !== 'undefined') {
-    window._radarBackgroundQueue = window._radarBackgroundQueue || [];
-    window.addEventListener('radarBackgroundLoaded', (e) => {
-        // store batches as they arrive; they'll be drained after timeLayer exists
-        window._radarBackgroundQueue.push(e.detail);
-    });
-}
+window._radarBackgroundQueue = window._radarBackgroundQueue || [];
+window.addEventListener('radarBackgroundLoaded', (e) => {
+    // store batches as they arrive; they'll be drained after timeLayer exists
+    window._radarBackgroundQueue.push(e.detail);
+});
 
 /**
  * Create a loader function that uses a dedicated Worker for decoding when available.
@@ -174,10 +151,6 @@ function getInterval(dataLayers) {
  * @returns the time difference
  */
 function getDuration(interval) {
-    const keylist = ['start', 'end'];
-    if (!hasRequiredKeys(interval, keylist)) {
-        throw new Error(`Object 'interval' is missing at least one property ${keylist}`);
-    }
     return Math.floor(Math.abs(new Date(interval.end) - new Date(interval.start)) / (60 * 1000));
 }
 
@@ -185,10 +158,6 @@ function getDuration(interval) {
  * Wait for DOM ready/Window load so that building the visualisation layers doesn't fail
  */
 async function waitForWindowLoad() {
-    // wait for DOM ready, if not already passed
-    if (document.readyState === 'loading') {
-        await new Promise(resolve => $(document).ready(resolve));
-    }
     console.log("DOM ready");
 
     // wait for window even (load), if not already passed
@@ -203,20 +172,10 @@ async function waitForWindowLoad() {
  * @param {Object} options The option list
  * @param {string[]} options.radarAnimationfiles the data filenames (pbf or json)
  * @param {string} options.inputfolder the folder (path) containing the radarAnimationfiles
- * @param {Object} options.config Configuration in JSON format
- * @returns the data set
  */
-async function loadDatasets({ radarAnimationfiles, inputfolder, config }) {
-    // Make sure that radarAnimationfiles has been declared.
-    // (will resolve if animation-files.js is imported and complete)
-    if (typeof radarAnimationfiles === 'undefined'
-        || !Array.isArray(radarAnimationfiles)
-        || radarAnimationfiles.length == 0) {
-        console.log(radarAnimationfiles)
-        throw new Error("No animation files available!");
-    }
+async function loadDatasets({ radarAnimationfiles, inputfolder }) {
+    if (radarAnimationfiles.length === 0) throw new Error("No animation files available!");
 
-    // sort the animation files
     radarAnimationfiles.sort((path1, path2) => path1.localeCompare(path2));
 
     // Pre-pend the input folder to each filename in the list of geoJson contours and initialise the data
@@ -228,7 +187,6 @@ async function loadDatasets({ radarAnimationfiles, inputfolder, config }) {
 
     // helper loader: prefer worker decoding if available, fallback to loadPBF
     const decodeLoader = async (filename) => {
-        // try worker first
         if (workerLoader) {
             try {
                 return await workerLoader(filename);
@@ -242,7 +200,7 @@ async function loadDatasets({ radarAnimationfiles, inputfolder, config }) {
     // choose behaviour per file type
     if (animationFileType === 'json') {
         // load small number in parallel quickly, then background load rest
-        const initialFrames = (config && config.animation && config.animation.initialFrames) || 12;
+        const initialFrames = 12;
         const total = geoJsonDownloads.length;
         const indices = new Set();
         // ensure we load first N and the last frame for interval computation
@@ -255,7 +213,6 @@ async function loadDatasets({ radarAnimationfiles, inputfolder, config }) {
 
         // assemble result array with placeholders for not-yet-loaded frames
         const results = new Array(total);
-        // place initial results
         Array.from(indices).forEach((index, j) => {
             results[index] = initialResults[j];
         });
@@ -263,18 +220,18 @@ async function loadDatasets({ radarAnimationfiles, inputfolder, config }) {
         // start background batches for remaining files
         const remaining = geoJsonDownloads.filter((_, idx) => !indices.has(idx));
         // kick off background but don't await
-        loadBatchInBackground(remaining, loadJSON, { batchSize: 15, concurrency: 3, cacheName: 'radar-frames' }).catch(e => console.warn('Background batch load failed', e));
+        loadBatchInBackground(remaining, loadJSON, { batchSize: 15, concurrency: 3 }).catch(e => console.warn('Background batch load failed', e));
 
         return results;
     } else if (animationFileType === 'pbf') {
-        const initialFrames = (config && config.animation && config.animation.initialFrames) || 12;
+        const initialFrames = 12;
         const total = geoJsonDownloads.length;
         const indices = new Set();
         for (let i = 0; i < Math.min(initialFrames, total); i++) indices.add(i);
         if (total > 0) indices.add(total - 1);
 
         const initialFiles = Array.from(indices).sort((a, b) => a - b).map(i => geoJsonDownloads[i]);
-        const wrappedLoader = (fn) => loadWithCache(fn, decodeLoader, 'radar-frames');
+        const wrappedLoader = (fn) => loadWithCache(fn, decodeLoader);
         const initialResults = await loadParallelLimited(initialFiles, wrappedLoader, Math.min(6, initialFiles.length));
 
         const results = new Array(total);
@@ -284,7 +241,7 @@ async function loadDatasets({ radarAnimationfiles, inputfolder, config }) {
 
         const remaining = geoJsonDownloads.filter((_, idx) => !indices.has(idx));
         // background batches using decodeLoader (which will use worker when available)
-        loadBatchInBackground(remaining, decodeLoader, { batchSize: 2, concurrency: 5, cacheName: 'radar-frames' }).catch(e => console.warn('Background batch load failed', e));
+        loadBatchInBackground(remaining, decodeLoader, { batchSize: 2, concurrency: 5 }).catch(e => console.warn('Background batch load failed', e));
 
         return results;
     } else {
@@ -301,7 +258,6 @@ async function loadDatasets({ radarAnimationfiles, inputfolder, config }) {
  * 
  * @param {Object} tileConfig 
  * @param {string} language the language settings for the tile server (for community names)
- * @returns the tile layer
  */
 function createTileLayer(tileConfig, language) {
     // Make sure that the config object defines the necessary keys
@@ -321,14 +277,7 @@ function createTileLayer(tileConfig, language) {
     });
 }
 
-/**
- * Set up the TimeDimension layer from a given data layer, using a color map
- * @param {*} dataLayers the geoJson data
- * @param {*} colormap the color map
- * @returns the TimeDimension layer
- */
 function createTimeLayer(dataLayers, colormap) {
-    // 1) Create an empty GeoJSON layer with styling
     const rainRateLayer = L.geoJson(null, {
         style(feature) {
             const v = feature.properties.value;
@@ -345,19 +294,12 @@ function createTimeLayer(dataLayers, colormap) {
                 stroke: false,
             };
         }
-        /*,
-        onEachFeature(feature, layer) {
-            // console.log('Geometry type:', feature.geometry.type);
-            // console.log('Geometry content:', JSON.stringify(feature.geometry, null, 2));
-        }
-        */
     });
 
-    // 2) Add all GeoJSON data sets (some entries may be undefined while background loads)
+    // Add all GeoJSON data sets (some entries may be undefined while background loads)
     dataLayers.forEach(d => { if (d) rainRateLayer.addData(d); });
 
-    // 3) Create the TimeDimension layer based on this GeoJSON-layer
-    const tdLayer = L.timeDimension.layer.customGeoJson(rainRateLayer, {
+    const tdLayer = new L.TimeDimension.Layer.CustomGeoJson(rainRateLayer, {
         updateTimeDimension: true,
         duration: animationPeriod,
     });
@@ -441,15 +383,6 @@ function animateGeoJson({ config, tileLayer, timeLayer, dataLayers, dataInterval
         maxZoom: isMobile ? 8 : 10
     });
     
-    // Making sure that the map renders correctly during fullscreenchange or resize events
-    window.addEventListener('resize', function () {
-        map.invalidateSize();
-    });
-
-    // Adding the base layer and the user location
-    tileLayer.addTo(map);
-
-    // Add the TimeDimension layer to the map
     timeLayer.addTo(map);
 
     let precipLegend = L.control({
@@ -466,7 +399,6 @@ function animateGeoJson({ config, tileLayer, timeLayer, dataLayers, dataInterval
 }
 
 /**
- * Show a load spinner
  * Pre-condition: <div id="spinner" class="loading-spinner"></div> should be defined in the HTML
  */
 function showSpinner() {
@@ -474,7 +406,6 @@ function showSpinner() {
 }
 
 /**
- * Hide a load spinner
  * Pre-condition: <div id="spinner" class="loading-spinner"></div> should be defined in the HTML
  */
 function hideSpinner() {

@@ -45,13 +45,11 @@ export const defaultCfg = {
 };
 
 /**
- * Load a given color map from a json configuration
- * @param {*} config the json configuration
- * @param {*} scheme the color map's name
- * @returns The requested color map (if not found, return the default color map)
+ * Load the default color map from a json configuration
+ * @returns The color map
  */
-export function getColorMap(config, scheme) {
-    const colorValues = config.contours.colormap[scheme] || config.contours.colormap.default;
+export function getColorMap(config) {
+    const colorValues = config.contours.colormap.default;
 
     return config.contours.thresholds.reduce((obj, key, index) => {
         obj[key] = colorValues[index + 1];
